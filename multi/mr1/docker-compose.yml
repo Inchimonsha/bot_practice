@@ -1,0 +1,102 @@
+services:
+  rabbitmq_bp_mr1:
+    container_name: rabbitmq_bp_mr1
+    image: rabbitmq:3.11-management
+    ports:
+      - "${RABBITMQ_AMQP_PORT}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+    restart: always
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  telegram_gateway_bp_mr1:
+    container_name: telegram_gateway_bp_mr1
+    build:
+      context: gateways/telegram
+      dockerfile: Dockerfile
+    depends_on:
+      - rabbitmq_bp_mr1
+    restart: always
+    env_file:
+      - .env
+    environment:
+      TELEGRAM_API_TOKEN: ${TELEGRAM_API_TOKEN}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT}
+      RABBITMQ_MANAGEMENT_PORT: ${RABBITMQ_MANAGEMENT_PORT}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    networks:
+      - app_network
+
+  vk_gateway_bp_mr1:
+    container_name: vk_gateway_bp_mr1
+    build:
+      context: gateways/vk
+      dockerfile: Dockerfile
+    depends_on:
+      - rabbitmq_bp_mr1
+    restart: always
+    env_file:
+      - .env
+    environment:
+      VK_API_TOKEN: ${VK_API_TOKEN}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT}
+      RABBITMQ_MANAGEMENT_PORT: ${RABBITMQ_MANAGEMENT_PORT}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    networks:
+      - app_network
+
+  router_bp_mr1:
+    container_name: router_bp_mr1
+    build:
+      context: router
+      dockerfile: Dockerfile
+    depends_on:
+      - rabbitmq_bp_mr1
+    restart: always
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT}
+      RABBITMQ_MANAGEMENT_PORT: ${RABBITMQ_MANAGEMENT_PORT}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    networks:
+      - app_network
+
+  service_bp_mr1:
+    container_name: service_bp_mr1
+    build:
+      context: service
+      dockerfile: Dockerfile
+    depends_on:
+      - rabbitmq_bp_mr1
+    restart: always
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT}
+      RABBITMQ_MANAGEMENT_PORT: ${RABBITMQ_MANAGEMENT_PORT}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge

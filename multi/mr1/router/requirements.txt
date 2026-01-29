@@ -1,0 +1,4 @@
+# utils
+python-dotenv
+aio-pika==9.5.5
+pydantic[all]

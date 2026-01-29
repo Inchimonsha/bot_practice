@@ -1,0 +1,31 @@
+# utils
+python-dotenv==1.1.1
+aio-pika==9.5.5
+loguru==0.7.3
+requests
+httpx
+pydantic[all]
+
+# gpt
+langchain
+langgraph
+langchain_core
+langchain_openai
+langchain_gigachat
+openrouter
+
+# database
+asyncpg
+pgvector
+psycopg2-binary
+redis==6.2.0
+alembic
+sqlalchemy
+
+# compute
+numpy
+
+# telegram
+aiogram==3.20.0
+simple_tg_md
+
